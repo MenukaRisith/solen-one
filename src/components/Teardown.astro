@@ -1,0 +1,28 @@
+---
+const media = import.meta.env.BASE_URL.replace(/\/$/, '') + '/media/';
+const parts = [
+  { part:'cover', from:.15, name:'Glass camera bar', note:'Flush cover over both lenses' },
+  { part:'main', from:.3, name:'Main lens', note:'24 mm equivalent · ƒ/1.7' },
+  { part:'sensor', from:.45, name:'1-inch type sensor', note:'50 MP' },
+  { part:'tele', from:.6, name:'Telephoto lens', note:'72 mm equivalent · ƒ/2.6' },
+  { part:'tele-sensor', from:.75, name:'Telephoto sensor', note:'48 MP' },
+];
+---
+<section id="camera-bar" class="teardown" aria-labelledby="teardown-title">
+  <div class="teardown-pin">
+    <div class="teardown-head wrap" data-reveal>
+      <p class="eyebrow"><i></i>Camera bar</p>
+      <h2 id="teardown-title">Two lenses, <em>one bar</em></h2>
+      <p class="teardown-hint">Scroll to take it apart, from the cover glass to the sensors</p>
+    </div>
+    <div id="teardown-stage" role="img" aria-label="Exploded view of the Solen One camera bar, showing the cover glass, both lenses and their sensors">
+      <img class="teardown-poster" src={media+'shutter-detail.webp'} width="800" height="840" alt="" loading="lazy" />
+      <ol class="teardown-parts" aria-hidden="true">
+        {parts.map(p=><li data-part={p.part} data-from={p.from}><span>{p.name}</span><span>{p.note}</span></li>)}
+      </ol>
+    </div>
+  </div>
+</section>
+<script>
+  import('../scripts/exploded.js').then(({mountExploded})=>mountExploded()).catch(()=>{});
+</script>

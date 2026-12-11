@@ -2,6 +2,7 @@
 import Brand from '../components/Brand.astro';
 import LightStudio from '../components/LightStudio.astro';
 import Optics from '../components/Optics.astro';
+import Teardown from '../components/Teardown.astro';
 import '../styles/site.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const specs = [
@@ -20,15 +21,18 @@ const specs = [
   <meta property="og:description" content="An interactive camera phone concept. Shape the light and take a frame home."/>
   <meta property="og:image" content={new URL(base+'/media/solen-one.webp', Astro.site).href}/>
   <link rel="icon" type="image/svg+xml" href={base+'/solen.svg'}/>
+  <script is:inline>document.documentElement.classList.add('js')</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap"/>
 </head><body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="topbar"><a class="brand-link" href="#overview" aria-label="Solen home"><Brand /></a>
     <nav aria-label="Product sections"><a href="#overview" aria-current="location">Studio</a><a href="#camera">Optics</a><a href="#specs">Tech specs</a></nav>
   </header>
-  <main id="main"><LightStudio /><Optics />
+  <main id="main"><LightStudio /><Optics /><Teardown />
     <section id="specs" class="specs" aria-labelledby="spec-title"><div class="spec-wrap wrap">
-      <div class="hardware"><img src={base+'/media/shutter-detail.webp'} alt="Close detail of Solen One’s glass camera bar, titanium edge and orange shutter key" width="800" height="840" loading="lazy" /><p><span class="micro">Two-stage shutter</span><span>Half-press to focus.<br/><em>Press through to capture.</em></span></p></div>
-      <div class="spec-content"><p class="eyebrow"><i></i>Technical specifications</p><h2 id="spec-title">Inside <em>One.</em></h2>
+      <div class="hardware" data-reveal><img src={base+'/media/shutter-detail.webp'} alt="Close detail of Solen One’s glass camera bar, titanium edge and orange shutter key" width="800" height="840" loading="lazy" /><p><span class="micro">Two-stage shutter</span><span>Half-press to focus<br/>Press through to capture</span></p></div>
+      <div class="spec-content" data-reveal><p class="eyebrow"><i></i>Technical specifications</p><h2 id="spec-title">Inside <em>One</em></h2>
         <div class="spec-list">{specs.map((group,i)=><details open={i===0}><summary>{group.name}<i aria-hidden="true"></i></summary><dl>{group.rows.map(([term,desc])=><div><dt>{term}</dt><dd>{desc}</dd></div>)}</dl></details>)}</div>
       </div></div>
     </section>
@@ -46,5 +50,9 @@ const specs = [
       }
     },{rootMargin:'-12% 0px -65% 0px'});
     document.querySelectorAll('main section[id]').forEach(el=>navigation.observe(el));
+    const reveal = new IntersectionObserver(entries=>{
+      for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('in'); reveal.unobserve(entry.target); }
+    },{rootMargin:'0px 0px -10% 0px'});
+    document.querySelectorAll('[data-reveal]').forEach(el=>reveal.observe(el));
   </script>
 </body></html>

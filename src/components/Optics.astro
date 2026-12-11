@@ -7,13 +7,14 @@ const lenses = [
 ];
 ---
 <section id="camera" class="optics wrap" aria-labelledby="optics-title">
-  <div class="section-head"><div><p class="eyebrow"><i></i>Optical darkroom</p><h2 id="optics-title">Make a <em>contact print.</em></h2></div><p>One coast, three focal lengths. Choose your frame and press the shutter to make a print you can keep.</p></div>
-  <div class="camera-body">
+  <div class="section-head" data-reveal><div><p class="eyebrow"><i></i>Optical darkroom</p><h2 id="optics-title">Make a <em>contact print</em></h2></div><p>One coast, three focal lengths. Choose your frame and press the shutter to make a print you can keep.</p></div>
+  <div class="camera-body" data-reveal>
     <div class="viewfinder">
       <picture><source media="(max-width:560px)" srcset={media+'coast-small.webp'} /><img id="coast" src={media+'coast.webp'} width="1536" height="1024" alt="A white lighthouse above copper cliffs and breaking surf at sunset." loading="lazy" /></picture>
       <span class="view-id micro">Solen optics</span>
       <span class="reticle" aria-hidden="true"></span>
       <span class="view-data micro"><span id="lens-mode">Main lens</span> / Framing simulation</span>
+      <svg class="iris" viewBox="-100 -100 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{[0,1,2,3,4,5].map(i=><g transform={'rotate('+i*60+')'}><rect class="blade" x="-150" y="-260" width="300" height="200"/></g>)}</svg>
     </div>
     <div class="camera-controls">
       <div class="lens-info"><span class="micro">Focal length</span><p><strong id="focal">24</strong><span>mm</span></p><span id="lens-name" aria-live="polite">Wide</span></div>
@@ -25,7 +26,7 @@ const lenses = [
     </div>
   </div>
   <p class="capture-status" role="status"></p>
-  <dialog id="print-dialog" aria-labelledby="print-title"><div class="dialog-head"><h3 id="print-title">Your contact print</h3><form method="dialog"><button aria-label="Close print preview">×</button></form></div>
+  <dialog id="print-dialog" aria-labelledby="print-title"><div class="dialog-head"><h3 id="print-title">Your contact print</h3><form method="dialog"><button aria-label="Close print preview"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></form></div>
     <img id="contact-print" alt="Your selected coastal composition as a Solen contact print" /><a class="save-print" download="solen-contact-print.jpg">Save print</a>
   </dialog>
 </section>
@@ -52,7 +53,11 @@ const lenses = [
     shutter.disabled = true;
     shutter.setAttribute('aria-busy', 'true');
     shutter.querySelector('span')!.textContent = 'Developing…';
+    frame.classList.remove('firing');
+    void frame.offsetWidth; // restart the iris animation on repeat presses
+    frame.classList.add('firing');
     try {
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) await new Promise(r=>setTimeout(r, 620));
       if (!negative.src) negative.src = image.src;
       await negative.decode();
       const selected = lenses.querySelector<HTMLInputElement>('input:checked')!;

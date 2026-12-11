@@ -18,6 +18,7 @@ Open the URL printed by Astro. Run `npm test` to build and check the page, secti
 ## How it works
 
 - **Light studio.** Three.js constructs the handset from rounded solids, optical elements and canvas textures. The renderer updates when you rotate the phone, move the light, resize the window or change the finish. A transparent studio render provides the fallback when WebGL or JavaScript is unavailable.
+- **Camera bar teardown.** A scroll-scrubbed Three.js scene separates the camera bar into cover glass, titanium bar, lens elements and sensors, with leader-line labels taken from the specifications.
 - **Optical darkroom.** A single coastal scene illustrates 24, 48 and 72 mm equivalent fields of view. The shutter crops the full-resolution artwork to the visible composition and creates the downloadable print in the visitor’s browser.
 - **Accessibility.** Native range and radio controls support keyboard input. Rotation buttons provide an alternative to dragging. The print preview uses a native dialog, the specifications use native disclosures, and motion follows the visitor’s reduced-motion setting.
 
