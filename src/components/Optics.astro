@@ -1,0 +1,92 @@
+---
+const media = import.meta.env.BASE_URL.replace(/\/$/, '') + '/media/';
+const lenses = [
+  { label:'1×', mm:'24', name:'Wide', mode:'Main lens', zoom:1 },
+  { label:'2×', mm:'48', name:'Standard', mode:'Sensor crop', zoom:2 },
+  { label:'3×', mm:'72', name:'Telephoto', mode:'Telephoto lens', zoom:3 },
+];
+---
+<section id="camera" class="optics wrap" aria-labelledby="optics-title">
+  <div class="section-head"><div><p class="eyebrow"><i></i>Optical darkroom</p><h2 id="optics-title">Make a <em>contact print.</em></h2></div><p>One coast, three focal lengths. Choose your frame and press the shutter to make a print you can keep.</p></div>
+  <div class="camera-body">
+    <div class="viewfinder">
+      <picture><source media="(max-width:560px)" srcset={media+'coast-small.webp'} /><img id="coast" src={media+'coast.webp'} width="1536" height="1024" alt="A white lighthouse above copper cliffs and breaking surf at sunset." loading="lazy" /></picture>
+      <span class="view-id micro">Solen optics</span>
+      <span class="reticle" aria-hidden="true"></span>
+      <span class="view-data micro"><span id="lens-mode">Main lens</span> / Framing simulation</span>
+    </div>
+    <div class="camera-controls">
+      <div class="lens-info"><span class="micro">Focal length</span><p><strong id="focal">24</strong><span>mm</span></p><span id="lens-name" aria-live="polite">Wide</span></div>
+      <fieldset class="lens-switch" hidden><legend class="sr-only">Choose focal length</legend>
+        {lenses.map((lens,i)=><label><input type="radio" name="lens" value={lens.zoom} data-mm={lens.mm} data-name={lens.name} data-mode={lens.mode} checked={i===0} /><span>{lens.label}</span></label>)}
+      </fieldset>
+      <button type="button" class="shutter" hidden aria-label="Release shutter and preview your print"><i aria-hidden="true"></i><span>Release shutter</span></button>
+      <span class="micro fixed-note">35 mm equivalent</span>
+    </div>
+  </div>
+  <p class="capture-status" role="status"></p>
+  <dialog id="print-dialog" aria-labelledby="print-title"><div class="dialog-head"><h3 id="print-title">Your contact print</h3><form method="dialog"><button aria-label="Close print preview">×</button></form></div>
+    <img id="contact-print" alt="Your selected coastal composition as a Solen contact print" /><a class="save-print" download="solen-contact-print.jpg">Save print</a>
+  </dialog>
+</section>
+<script>
+  const image = document.querySelector<HTMLImageElement>('#coast')!;
+  const frame = document.querySelector<HTMLElement>('.viewfinder')!;
+  const lenses = document.querySelector<HTMLFieldSetElement>('.lens-switch')!;
+  const shutter = document.querySelector<HTMLButtonElement>('.shutter')!;
+  const dialog = document.querySelector<HTMLDialogElement>('#print-dialog')!;
+  const print = document.querySelector<HTMLImageElement>('#contact-print')!;
+  const download = document.querySelector<HTMLAnchorElement>('.save-print')!;
+  const status = document.querySelector<HTMLElement>('.capture-status')!;
+  const negative = new Image();
+  lenses.hidden = shutter.hidden = false;
+  lenses.addEventListener('change', (event)=>{
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement)) return;
+    frame.style.setProperty('--zoom', input.value);
+    document.querySelector('#focal')!.textContent = input.dataset.mm!;
+    document.querySelector('#lens-name')!.textContent = input.dataset.name!;
+    document.querySelector('#lens-mode')!.textContent = input.dataset.mode!;
+  });
+  shutter.addEventListener('click', async ()=>{
+    shutter.disabled = true;
+    shutter.setAttribute('aria-busy', 'true');
+    shutter.querySelector('span')!.textContent = 'Developing…';
+    try {
+      if (!negative.src) negative.src = image.src;
+      await negative.decode();
+      const selected = lenses.querySelector<HTMLInputElement>('input:checked')!;
+      const ratio = frame.clientWidth / frame.clientHeight;
+      const zoom = Number(selected.value);
+      const sw = Math.min(negative.naturalWidth, negative.naturalHeight*ratio)/zoom;
+      const sh = sw/ratio;
+      const canvas = document.createElement('canvas');
+      const width = 1200;
+      const height = Math.round(width/ratio);
+      const border = 44;
+      canvas.width = width+2*border;
+      canvas.height = height+2*border+70;
+      const ctx = canvas.getContext('2d')!;
+      ctx.fillStyle = '#f6f1e8';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(negative,(negative.naturalWidth-sw)/2,(negative.naturalHeight-sh)/2,sw,sh,border,border,width,height);
+      ctx.fillStyle = '#292722';
+      ctx.font = 'italic 40px Georgia';
+      ctx.fillText('Afterlight',border,height+border+66);
+      ctx.textAlign = 'right';
+      ctx.font = '20px monospace';
+      ctx.fillText('SOLEN ONE  /  '+selected.dataset.mm+' MM',canvas.width-border,height+border+65);
+      const blob = await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Print export failed')),'image/jpeg',.94));
+      if (download.hasAttribute('href')) URL.revokeObjectURL(download.href);
+      print.src = download.href = URL.createObjectURL(blob);
+      download.download = 'solen-afterlight-'+selected.dataset.mm+'mm.jpg';
+      dialog.showModal();
+      status.textContent = '';
+    } catch { status.textContent = 'The print could not be prepared. Please try the shutter again.'; }
+    finally {
+      shutter.disabled = false;
+      shutter.removeAttribute('aria-busy');
+      shutter.querySelector('span')!.textContent = 'Release shutter';
+    }
+  });
+</script>

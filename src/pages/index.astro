@@ -1,164 +1,50 @@
 ---
 import Brand from '../components/Brand.astro';
+import LightStudio from '../components/LightStudio.astro';
+import Optics from '../components/Optics.astro';
 import '../styles/site.css';
-
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const media = base + '/media/';
-const lenses = [
-  { label: '1×', mm: '24', name: 'Wide', text: 'Hold the whole coastline in the frame.', mode: 'Main lens', zoom: 1 },
-  { label: '2×', mm: '48', name: 'Standard', text: 'Bring the lighthouse and headland into balance.', mode: 'Sensor crop', zoom: 2 },
-  { label: '3×', mm: '72', name: 'Telephoto', text: 'Isolate the lighthouse against the distant hills.', mode: 'Telephoto lens', zoom: 3 },
-];
 const specs = [
-  { name: 'Camera system', rows: [['Main camera', '50 MP · 1-inch type sensor · 24 mm equivalent · ƒ/1.7'], ['Telephoto', '48 MP · 72 mm equivalent · ƒ/2.6'], ['Capture', 'Two-stage shutter key · RAW stills · 4K video at 60 fps']] },
-  { name: 'Display', rows: [['Panel', '6.4-inch LTPO OLED'], ['Resolution', '1260 × 2800 pixels'], ['Refresh rate', 'Adaptive 1–120 Hz']] },
-  { name: 'Materials & dimensions', rows: [['Construction', 'Titanium frame · satin glass back'], ['Body', '151.8 × 71.6 × 7.4 mm, excluding camera bar'], ['Finishes', 'Champagne · Graphite · Clay']] },
-  { name: 'Performance & power', rows: [['Processor', 'Solen S1 · 8-core CPU'], ['Memory & storage', '12 GB RAM · 256 GB storage'], ['Battery', '4,800 mAh · USB-C charging']] },
+  { name:'Camera system', rows:[['Main camera','50 MP · 1-inch type sensor · 24 mm equivalent · ƒ/1.7'],['Telephoto','48 MP · 72 mm equivalent · ƒ/2.6'],['Capture','Two-stage shutter key · RAW stills · 4K video at 60 fps']] },
+  { name:'Display', rows:[['Panel','6.4-inch LTPO OLED'],['Resolution','1260 × 2800 pixels'],['Refresh rate','Adaptive 1–120 Hz']] },
+  { name:'Materials & dimensions', rows:[['Construction','Titanium frame · satin glass back'],['Body','151.8 × 71.6 × 7.4 mm, excluding camera bar'],['Finishes','Champagne · Graphite · Clay']] },
+  { name:'Performance & power', rows:[['Processor','Solen S1 · 8-core CPU'],['Memory & storage','12 GB RAM · 256 GB storage'],['Battery','4,800 mAh · USB-C charging']] },
 ];
 ---
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#eee8e1" />
-  <meta name="description" content="Meet Solen One, a concept flagship for photographers. Explore its optics, turn the handset in 3D, and discover the details." />
-  <meta property="og:title" content="Solen One — Chase the last light." />
-  <meta property="og:description" content="A camera-first flagship smartphone concept. Explore the lens system and the handset in 3D." />
-  <meta property="og:image" content={new URL(media + 'solen-one.webp', Astro.site).href} />
-  <link rel="icon" type="image/svg+xml" href={base + '/solen.svg'} />
-  <title>Solen One — Chase the last light.</title>
-</head>
-<body>
-  <a href="#main" class="skip">Skip to content</a>
-  <header class="topbar">
-    <a class="brand-link" href="#overview" aria-label="Solen home"><Brand /></a>
-    <nav aria-label="Product sections">
-      <a href="#overview" aria-current="location">Overview</a>
-      <a href="#camera">Camera</a>
-      <a href="#design">Design</a>
-    </nav>
-    <a class="nav-spec" href="#specs">Tech specs</a>
+<!doctype html><html lang="en"><head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="theme-color" content="#211613"/>
+  <title>Afterlight — Solen One</title>
+  <meta name="description" content="Turn the Solen One in a live light studio. Move from golden hour to blue hour, choose a lens, and make a contact print."/>
+  <meta property="og:title" content="Afterlight — Solen One"/>
+  <meta property="og:description" content="An interactive camera phone concept. Shape the light and take a frame home."/>
+  <meta property="og:image" content={new URL(base+'/media/solen-one.webp', Astro.site).href}/>
+  <link rel="icon" type="image/svg+xml" href={base+'/solen.svg'}/>
+</head><body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar"><a class="brand-link" href="#overview" aria-label="Solen home"><Brand /></a>
+    <nav aria-label="Product sections"><a href="#overview" aria-current="location">Studio</a><a href="#camera">Optics</a><a href="#specs">Tech specs</a></nav>
   </header>
-  <main id="main">
-    <section id="overview" class="hero" aria-labelledby="title">
-      <div class="hero-stage wrap">
-        <picture class="hero-art">
-          <source media="(max-width: 640px)" srcset={media + 'solen-one-small.webp'} />
-          <img src={media + 'solen-one.webp'} alt="Champagne Solen One handsets showing the twin-lens camera bar, orange shutter key and amber display." width="1536" height="1024" fetchpriority="high" />
-        </picture>
-        <div class="hero-copy">
-          <p class="kicker product-label"><span class="sun-dot" aria-hidden="true"></span>Solen One <span class="label-divider"></span> Flagship smartphone</p>
-          <h1 id="title">Chase the<br/><em>last light.</em></h1>
-          <p class="lede">A camera-first phone for the hours worth keeping. A one-inch sensor and a real shutter key, wrapped in titanium.</p>
-          <div class="hero-actions">
-            <a href="#camera" class="button dark">Explore the camera</a>
-            <a href="#design" class="button glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg>View in 3D</a>
-          </div>
-        </div>
-      </div>
-      <div class="hero-foot wrap">
-        <div class="quick-specs">
-          <div><strong>1-inch</strong><span>Main sensor</span></div>
-          <div><strong>72 mm</strong><span>Telephoto</span></div>
-          <div><strong>120 Hz</strong><span>OLED display</span></div>
-        </div>
-        <div class="finish-note"><i aria-hidden="true"></i> Champagne finish</div>
-      </div>
-    </section>
-
-    <section id="camera" class="camera section wrap" aria-labelledby="camera-title">
-      <div class="section-intro">
-        <div><p class="kicker"><span class="dash"></span>Camera system</p>
-        <h2 id="camera-title">Frame it <em>your way.</em></h2></div>
-        <p>From a sweeping coastline to a single point of light. Switch focal lengths to find your composition.</p>
-      </div>
-      <figure class="viewfinder">
-        <div class="scene">
-          <picture><source media="(max-width: 560px)" srcset={media + 'coast-small.webp'} /><img loading="lazy" decoding="async" src={media + 'coast.webp'} width="1536" height="1024" alt="A lighthouse on a rocky headland overlooking the sea at sunset." /></picture>
-          <span class="scene-tag">Lens preview</span>
-          <span class="reticle" aria-hidden="true"><i></i></span>
-          <div class="scene-controls" hidden>
-            <fieldset class="segments"><legend class="sr-only">Focal length</legend>
-            {lenses.map((lens, i) => <label><input type="radio" name="lens" value={lens.zoom} checked={i === 0} data-mm={lens.mm} data-name={lens.name} data-caption={lens.text} data-mode={lens.mode} /><span>{lens.label}</span></label>)}</fieldset>
-          </div>
-        </div>
-        <figcaption aria-live="polite"><div><strong id="lens-title">24 mm · Wide</strong><span id="lens-caption">{lenses[0].text}</span></div><span class="technical"><span id="lens-mode">Main lens</span> / Simulated framing</span></figcaption>
-      </figure>
-    </section>
-
-    <section id="design" class="design" aria-labelledby="design-title">
-      <div class="studio wrap">
-        <div class="studio-copy">
-          <p class="kicker"><span class="dash"></span>Industrial design</p>
-          <h2 id="design-title">In the <em>round.</em></h2>
-          <p>A satin glass back meets a finely brushed titanium frame. Turn the handset to find the raised lens bar and the orange, two-stage shutter key.</p>
-          <div id="finish-controls" hidden>
-            <fieldset class="finishes"><legend>Finish <span id="finish-name">Champagne</span></legend>
-              {[['Champagne','#d4c2ac'],['Graphite','#464748'],['Clay','#b9775e']].map(([name,color],i)=><label title={name}><input type="radio" name="finish" value={color} data-name={name} checked={i === 0} /><span style={'--swatch:'+color}></span><span class="sr-only">{name}</span></label>)}
-            </fieldset>
-          </div>
-        </div>
-        <div class="model-panel">
-          <div id="model-stage" role="img" aria-label="Three-dimensional Solen One in Champagne" aria-describedby="model-hint">
-            <img class="model-poster" src={media + 'solen-one-small.webp'} width="780" height="520" loading="lazy" alt="Front and rear studio views of Solen One" />
-          </div>
-          <div class="rotation" hidden>
-            <button type="button" data-turn="-30" aria-label="Rotate phone left">↶</button>
-            <span id="model-hint">Drag to rotate</span>
-            <button type="button" data-turn="30" aria-label="Rotate phone right">↷</button>
-          </div>
-          <p class="viewer-status" role="status"></p>
-          <noscript><p class="viewer-status">Studio photograph. Enable JavaScript to rotate the handset.</p></noscript>
-        </div>
-      </div>
-    </section>
-
-    <section id="specs" class="specs section wrap" aria-labelledby="spec-title">
-      <div><p class="kicker"><span class="dash"></span>Technical specifications</p><h2 id="spec-title">The <em>details.</em></h2><p class="spec-device">Solen One</p></div>
-      <div class="spec-list">{specs.map((group,i)=><details open={i === 0}><summary>{group.name}<span class="toggle" aria-hidden="true"></span></summary><dl>{group.rows.map(([term,desc])=><div><dt>{term}</dt><dd>{desc}</dd></div>)}</dl></details>)}</div>
+  <main id="main"><LightStudio /><Optics />
+    <section id="specs" class="specs" aria-labelledby="spec-title"><div class="spec-wrap wrap">
+      <div class="hardware"><img src={base+'/media/shutter-detail.webp'} alt="Close detail of Solen One’s glass camera bar, titanium edge and orange shutter key" width="800" height="840" loading="lazy" /><p><span class="micro">Two-stage shutter</span><span>Half-press to focus.<br/><em>Press through to capture.</em></span></p></div>
+      <div class="spec-content"><p class="eyebrow"><i></i>Technical specifications</p><h2 id="spec-title">Inside <em>One.</em></h2>
+        <div class="spec-list">{specs.map((group,i)=><details open={i===0}><summary>{group.name}<i aria-hidden="true"></i></summary><dl>{group.rows.map(([term,desc])=><div><dt>{term}</dt><dd>{desc}</dd></div>)}</dl></details>)}</div>
+      </div></div>
     </section>
   </main>
   <footer><div class="wrap"><a class="brand-link" href="#overview" aria-label="Solen home"><Brand /></a><p>Solen One is a fictional product concept.</p><a href="#overview">Back to top</a></div></footer>
   <script>
-    const lensControls = document.querySelector<HTMLElement>('.scene-controls')!;
-    lensControls.hidden = false;
-    lensControls.addEventListener('change', (event) => {
-      const input = event.target;
-      if (!(input instanceof HTMLInputElement)) return;
-      document.querySelector<HTMLElement>('.scene')!.style.setProperty('--zoom', input.value);
-      document.querySelector('#lens-title')!.textContent = input.dataset.mm + ' mm · ' + input.dataset.name;
-      document.querySelector('#lens-caption')!.textContent = input.dataset.caption!;
-      document.querySelector('#lens-mode')!.textContent = input.dataset.mode!;
-    });
-
-    const sections = [...document.querySelectorAll('main section[id]')];
-    const links = [...document.querySelectorAll('.topbar nav a, .nav-spec')];
-    const navigation = new IntersectionObserver((entries) => {
+    const navigation = new IntersectionObserver(entries=>{
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
-        for (const link of links) {
-          if (link.getAttribute('href') === '#' + entry.target.id) link.setAttribute('aria-current', 'location');
+        document.documentElement.dataset.section=entry.target.id;
+        for (const link of document.querySelectorAll('.topbar nav a')) {
+          if(link.getAttribute('href')==='#'+entry.target.id) link.setAttribute('aria-current','location');
           else link.removeAttribute('aria-current');
         }
       }
-    }, {rootMargin: '-15% 0px -65% 0px'});
-    sections.forEach(section => navigation.observe(section));
-
-    const viewer = new IntersectionObserver(async ([entry]) => {
-      if (!entry.isIntersecting) return;
-      viewer.disconnect();
-      const status = document.querySelector<HTMLElement>('.viewer-status')!;
-      status.textContent = 'Loading 3D view…';
-      try {
-        const { mountPhone } = await import('../scripts/phone.js');
-        mountPhone();
-        status.textContent = '';
-      } catch {
-        status.textContent = 'Showing the studio photograph. Interactive 3D is unavailable on this device.';
-      }
-    }, {rootMargin: '160px'});
-    viewer.observe(document.querySelector('#design')!);
+    },{rootMargin:'-12% 0px -65% 0px'});
+    document.querySelectorAll('main section[id]').forEach(el=>navigation.observe(el));
   </script>
-</body>
-</html>
+</body></html>

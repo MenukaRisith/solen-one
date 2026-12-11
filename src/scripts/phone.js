@@ -69,16 +69,28 @@ export function mountPhone() {
   scene.environment = generator.fromScene(studio, 0.04).texture;
   studio.dispose();
   generator.dispose();
-  const light = new THREE.DirectionalLight(0xfff4e3, 2.2);
-  light.position.set(-3, 5, 5);
+  const light = new THREE.DirectionalLight(0xffdab4, 1.55);
+  light.position.set(-4, 3, 4);
   scene.add(light);
+  const rim = new THREE.DirectionalLight('#ffe7cd', 2.8);
+  rim.position.set(3, 1, -1);
+  scene.add(rim);
 
   const camera = new THREE.OrthographicCamera(-2, 2, 1.82, -1.82, .1, 25);
   camera.position.z = 7;
   const phone = new THREE.Group();
   scene.add(phone);
   const frame = new THREE.MeshStandardMaterial({ color: '#d4c2ac', metalness: .92, roughness: .21 });
-  const back = new THREE.MeshStandardMaterial({ color: '#d4c2ac', metalness: .46, roughness: .38 });
+  const satin = canvasTexture(256, 512, ctx => {
+    for (let y = 0; y < 512; y++) {
+      const sheen = Math.round(191 + 34 * Math.cos(y / 260) + 3 * Math.sin(y * 91.37));
+      ctx.fillStyle = 'rgb(' + sheen + ',' + sheen + ',' + sheen + ')';
+      ctx.fillRect(0, y, 256, 1);
+    }
+  });
+  satin.repeat.set(1 / 1.41, 1 / 3);
+  satin.offset.set(.5, .5);
+  const back = new THREE.MeshStandardMaterial({ color: '#d4c2ac', map: satin, metalness: .66, roughness: .32 });
   const black = new THREE.MeshStandardMaterial({ color: '#141313', metalness: .58, roughness: .17 });
   const lens = new THREE.MeshPhysicalMaterial({ color: '#07151a', metalness: .45, roughness: .09, clearcoat: 1 });
   const add = (mesh, x, y, z) => {
@@ -104,7 +116,11 @@ export function mountPhone() {
     disc(.143, .023, black, x, 1.10, .169);
     disc(.091, .019, lens, x, 1.10, .183);
     disc(.05, .008, black, x, 1.10, .194);
-    disc(.035, .009, lens, x, 1.10, .20);
+    const glass = new THREE.Mesh(new THREE.SphereGeometry(.071, 32, 16), lens);
+    glass.scale.z = .25;
+    add(glass, x, 1.10, .201);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(.126, .004, 6, 48), frame);
+    add(ring, x, 1.10, .183);
   }
   disc(.053, .012, new THREE.MeshStandardMaterial({color:'#fff0d6',roughness:.3}), .435, 1.10, .162);
   const shutter = new THREE.MeshStandardMaterial({color:'#f47b2e',metalness:.45,roughness:.28});
@@ -125,10 +141,10 @@ export function mountPhone() {
   decal(.82, .153, logo, -1.12, .083);
   decal(1.347, 2.926, canvasTexture(384, 816, wallpaper), 0, -.085).rotation.y = Math.PI;
 
-  let angle = -.34;
+  let angle = -.56;
   let frameRequest = 0;
   const draw = () => {
-    phone.rotation.set(.085, angle, -.13, 'ZXY');
+    phone.rotation.set(.16, angle, -.31, 'ZXY');
     renderer.render(scene, camera);
     frameRequest = 0;
   };
@@ -186,4 +202,13 @@ export function mountPhone() {
   poster.hidden = true;
   finishControls.hidden = rotation.hidden = false;
   observer.observe(stage);
+  const amber = new THREE.Color('#ffd3a2');
+  const blue = new THREE.Color('#91b6ff');
+  return (night) => {
+    light.color.copy(amber).lerp(blue, night);
+    light.position.x = -4 + 6 * night;
+    rim.color.set(night > .5 ? '#bdceff' : '#ffe7cd');
+    scene.environmentIntensity = 1.05 - night * .39;
+    redraw();
+  };
 }

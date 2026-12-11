@@ -1,7 +1,6 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://menukarisith.github.io',
-  base: '/solen-one',
+  site: 'https://solen-one-afterlight.menukaris612.workers.dev/',
   devToolbar: { enabled: false },
 });

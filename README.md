@@ -1,10 +1,8 @@
-# Solen One
+# Afterlight — Solen One
 
-[Visit the launch site](https://menukarisith.github.io/solen-one/)
+[Open the live light studio](https://solen-one-afterlight.menukaris612.workers.dev/)
 
-![Solen One in Champagne, front and back](public/media/solen-one-small.webp)
-
-Solen One is a fictional camera-first smartphone. The launch page pairs a warm studio portrait with a focal-length simulator and a three-dimensional handset. Switch between 24, 48 and 72 mm equivalent framing on the same coastal scene. Drag the handset or use its rotation buttons to inspect three finishes.
+An interactive launch for Solen One, a fictional camera-first smartphone. The opening scene places a real-time handset above a volcanic landscape. Drag the phone to rotate it, choose a finish, or move the studio dial from golden hour to blue hour. In the optical darkroom, switch focal lengths and release the shutter to download a framed JPEG.
 
 ## Run locally
 
@@ -15,16 +13,16 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Astro, including `/solen-one/`. Run `npm test` to build the site and check its published asset paths, section links and controls. Use `npm run preview` to serve the production build.
+Open the URL printed by Astro. Run `npm test` to build and check the page, section links, asset paths and interactive controls. Run `npm run preview` to serve the production build. The static files in `dist/` can be served at the root of any static host. The live edition uses Cloudflare Workers Static Assets.
 
-## Implementation
+## How it works
 
-Astro renders a static page. Native radio inputs and disclosure elements provide keyboard controls. The Three.js viewer loads as the design section approaches the viewport and renders on interaction or resize. A studio photograph stays available when JavaScript or WebGL is unavailable. Reduced-motion preferences disable smooth scrolling and lens transitions.
-
-The GitHub Actions workflow tests pushes to `main` and deploys the resulting static files to GitHub Pages. [Astro deployment guide](https://docs.astro.build/en/guides/deploy/github/)
+- **Light studio.** Three.js constructs the handset from rounded solids, optical elements and canvas textures. The renderer updates when you rotate the phone, move the light, resize the window or change the finish. A transparent studio render provides the fallback when WebGL or JavaScript is unavailable.
+- **Optical darkroom.** A single coastal scene illustrates 24, 48 and 72 mm equivalent fields of view. The shutter crops the full-resolution artwork to the visible composition and creates the downloadable print in the visitor’s browser.
+- **Accessibility.** Native range and radio controls support keyboard input. Rotation buttons provide an alternative to dragging. The print preview uses a native dialog, the specifications use native disclosures, and motion follows the visitor’s reduced-motion setting.
 
 ## Creation notes
 
-Developed with OpenAI Codex assistance for a smartphone launch brief. The handset, specifications and brand are fictional. The studio portrait and coastal scene are AI-generated artwork. The camera demo illustrates framing using one image. The 3D model is constructed directly in Three.js.
+Developed with OpenAI Codex assistance. Solen One, its specifications and the brand are fictional. The volcanic landscape, coastal scene and studio photography are AI-generated artwork. The 3D handset is built in code.
 
 The supplied competition brief calls for independent development. Confirm the organizers’ policy on AI assistance before submitting this project.
