@@ -1,0 +1,16 @@
+{
+  "name": "solen-one",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "npm run build && node --test tests/site.test.mjs"
+  },
+  "dependencies": {
+    "astro": "7.5.1",
+    "three": "0.187.0"
+  }
+}
