@@ -31,13 +31,13 @@ const specs = [
   </header>
   <main id="main"><LightStudio /><Optics /><Teardown />
     <section id="specs" class="specs" aria-labelledby="spec-title"><div class="spec-wrap wrap">
-      <div class="hardware" data-reveal><img src={base+'/media/shutter-detail.webp'} alt="Close detail of Solen One’s glass camera bar, titanium edge and orange shutter key" width="800" height="840" loading="lazy" /><p><span class="micro">Two-stage shutter</span><span>Half-press to focus<br/>Press through to capture</span></p></div>
-      <div class="spec-content" data-reveal><p class="eyebrow"><i></i>Technical specifications</p><h2 id="spec-title">Inside <em>One</em></h2>
+      <div class="hardware" data-depth><div id="spec-stage" role="img" aria-label="Solen One turning to show its orange two-stage shutter key"><img src={base+'/media/shutter-detail.webp'} alt="" width="800" height="840" loading="lazy" /></div><p><span class="micro">Two-stage shutter</span><span>Half-press to focus<br/>Press through to capture</span></p></div>
+      <div class="spec-content" data-depth><p class="eyebrow"><i></i>Technical specifications</p><h2 id="spec-title">Inside <em>One</em></h2>
         <div class="spec-list">{specs.map((group,i)=><details open={i===0}><summary>{group.name}<i aria-hidden="true"></i></summary><dl>{group.rows.map(([term,desc])=><div><dt>{term}</dt><dd>{desc}</dd></div>)}</dl></details>)}</div>
       </div></div>
     </section>
   </main>
-  <footer><div class="wrap"><a class="brand-link" href="#overview" aria-label="Solen home"><Brand /></a><p>Solen One is a fictional product concept.</p><a href="#overview">Back to top</a></div></footer>
+  <footer><div class="wrap" data-depth><a class="brand-link" href="#overview" aria-label="Solen home"><Brand /></a><p>Solen One is a fictional product concept.</p><a href="#overview">Back to top</a></div></footer>
   <script>
     const navigation = new IntersectionObserver(entries=>{
       for (const entry of entries) {
@@ -54,5 +54,7 @@ const specs = [
       for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('in'); reveal.unobserve(entry.target); }
     },{rootMargin:'0px 0px -10% 0px'});
     document.querySelectorAll('[data-reveal]').forEach(el=>reveal.observe(el));
+    import('../scripts/depth.js').then(({mountDepth})=>mountDepth());
+    import('../scripts/phone.js').then(({mountSpin})=>mountSpin()).catch(()=>{});
   </script>
 </body></html>

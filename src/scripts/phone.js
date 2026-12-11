@@ -124,7 +124,7 @@ function buildHandset(m) {
     add(new THREE.Mesh(new THREE.TorusGeometry(.126, .004, 8, 64), m.frame), x, 1.10, .183);
   }
   add(disc(.053, .012, m.flash), .435, 1.10, .162);
-  add(roundedSlab(.044, .25, .018, .06, .01, m.shutter), .721, .40, 0);
+  phone.userData.key = add(roundedSlab(.044, .25, .018, .06, .01, m.shutter), .721, .40, 0);
   add(roundedSlab(.032, .38, .014, .049, .005, m.frame), -.721, .56, 0);
   add(roundedSlab(.185, .042, .018, .006, .002, m.black), 0, -1.52, 0).rotation.x = Math.PI / 2;
   for (const x of [-.46,-.40,-.34,.34,.40,.46]) add(disc(.014, .006, m.black), x, -1.52, 0).rotation.x = 0;
@@ -176,6 +176,7 @@ export function mountPhone() {
   let tiltX = 0, tiltY = 0, aimX = 0, aimY = 0;
   let scroll = 0;
   let time = 0;
+  let intro = reducedMotion.matches ? 1 : 0; // 0→1 on load: the handset arrives from deep in the scene
   let last = performance.now();
   let frameRequest = 0;
   let visible = true;
@@ -184,16 +185,18 @@ export function mountPhone() {
 
   const pose = () => {
     const hover = still() ? 0 : Math.sin(time * 1.05) * .045;
-    phone.rotation.set(.16 + tiltX + scroll * .35, angle + tiltY + scroll * 2.4, -.31 * (1 - scroll), 'ZXY');
-    phone.position.set(0, hover + scroll * .5, scroll * -.8);
+    const away = Math.pow(1 - intro, 3);
+    phone.rotation.set(.16 + tiltX + scroll * .35 + away * .6, angle + tiltY + scroll * 2.4 - away * Math.PI * 1.6, -.31 * (1 - scroll), 'ZXY');
+    phone.position.set(away * 1.2, hover + scroll * .5 + away * 2.2, scroll * -.8 - away * 9);
     shadow.scale.setScalar(1 - hover * 2 - scroll * .5);
-    shadow.material.opacity = (1 - hover * 4) * (1 - scroll);
+    shadow.material.opacity = (1 - hover * 4) * (1 - scroll) * (1 - away);
   };
   const tick = now => {
     frameRequest = 0;
     const dt = Math.min((now - last) / 1000, .05);
     last = now;
     time += dt;
+    intro = Math.min(1, intro + dt / 1.8);
     if (!drag) {
       angle += velocity * dt;
       velocity *= Math.exp(-3.2 * dt);
@@ -203,7 +206,7 @@ export function mountPhone() {
     tiltY = damp(tiltY, aimY, 4, dt);
     pose();
     renderer.render(scene, camera);
-    const settling = velocity || Math.abs(tiltX - aimX) > 1e-4 || Math.abs(tiltY - aimY) > 1e-4;
+    const settling = velocity || intro < 1 || Math.abs(tiltX - aimX) > 1e-4 || Math.abs(tiltY - aimY) > 1e-4;
     if (visible && (!still() || settling || drag)) frameRequest = requestAnimationFrame(tick);
   };
   const wake = () => {
@@ -302,4 +305,59 @@ export function mountPhone() {
     scene.environmentIntensity = 1.05 - night * .39;
     wake();
   };
+}
+
+// Specs section: the handset turns edge-on as you scroll, and the shutter key half-presses, then presses through.
+export function mountSpin() {
+  const stage = document.querySelector('#spec-stage');
+  if (!stage) return;
+  const { renderer, scene, key } = createStudio();
+  key.position.set(4, 2, 3);
+  const phone = buildHandset(materials());
+  scene.add(phone);
+  const camera = new THREE.PerspectiveCamera(26, 1, .1, 40);
+  let progress = 0, shown = 0, frameRequest = 0, last = performance.now();
+  const keyRest = phone.userData.key.position.x;
+
+  const pose = () => {
+    const p = 1 - Math.pow(1 - shown, 3);
+    phone.rotation.set(.12 - p * .1, -.35 - p * 1.25, -.08 + p * .08, 'ZXY');
+    // Half-press around 55%, full press past 80%.
+    const press = shown > .8 ? .022 : shown > .55 ? .011 : 0;
+    phone.userData.key.position.x = keyRest - press;
+    camera.position.set(.45 * p, .25 * p, 7 - p * 3);
+    camera.lookAt(0, .3 * p, 0);
+    renderer.render(scene, camera);
+  };
+  const tick = now => {
+    frameRequest = 0;
+    const dt = Math.min((now - last) / 1000, .05);
+    last = now;
+    shown += (progress - shown) * (1 - Math.exp(-6 * dt));
+    if (Math.abs(progress - shown) < 1e-4) shown = progress;
+    pose();
+    if (shown !== progress) frameRequest = requestAnimationFrame(tick);
+  };
+  const read = () => {
+    if (reducedMotion.matches) { progress = shown = .6; return pose(); }
+    const box = stage.getBoundingClientRect();
+    progress = Math.min(1, Math.max(0, (innerHeight - box.top) / (innerHeight + box.height)));
+    if (!frameRequest) { last = performance.now(); frameRequest = requestAnimationFrame(tick); }
+  };
+  const resize = () => {
+    const { width, height } = stage.getBoundingClientRect();
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height, false);
+    pose();
+  };
+  const canvas = renderer.domElement;
+  canvas.addEventListener('webglcontextlost', () => { canvas.remove(); stage.classList.remove('live'); }, { once: true });
+  stage.append(canvas);
+  stage.classList.add('live');
+  addEventListener('scroll', read, { passive: true });
+  reducedMotion.addEventListener('change', read);
+  new ResizeObserver(resize).observe(stage);
+  resize();
+  read();
 }

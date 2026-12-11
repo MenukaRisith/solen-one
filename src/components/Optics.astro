@@ -7,8 +7,8 @@ const lenses = [
 ];
 ---
 <section id="camera" class="optics wrap" aria-labelledby="optics-title">
-  <div class="section-head" data-reveal><div><p class="eyebrow"><i></i>Optical darkroom</p><h2 id="optics-title">Make a <em>contact print</em></h2></div><p>One coast, three focal lengths. Choose your frame and press the shutter to make a print you can keep.</p></div>
-  <div class="camera-body" data-reveal>
+  <div class="section-head" data-depth><div><p class="eyebrow"><i></i>Optical darkroom</p><h2 id="optics-title">Make a <em>contact print</em></h2></div><p>One coast, three focal lengths. Choose your frame and press the shutter to make a print you can keep.</p></div>
+  <div class="camera-body" data-depth data-tilt>
     <div class="viewfinder">
       <picture><source media="(max-width:560px)" srcset={media+'coast-small.webp'} /><img id="coast" src={media+'coast.webp'} width="1536" height="1024" alt="A white lighthouse above copper cliffs and breaking surf at sunset." loading="lazy" /></picture>
       <span class="view-id micro">Solen optics</span>

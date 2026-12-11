@@ -161,6 +161,31 @@ footer{background:#1c1d1a;color:#f1eade}
 footer .wrap{padding-block:1.55rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
 footer p,footer a:not(.brand-link){font-size:.85rem;color:#d0cabf}
 footer a:not(.brand-link){display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:.3em}
+/* 3D: blocks rise out of depth as they scroll in */
+.depth [data-depth]{--e:var(--enter,1);transform:perspective(1400px) translate3d(0,calc((1 - var(--e))*96px),calc((1 - var(--e))*-220px)) rotateX(calc((1 - var(--e))*16deg));opacity:calc(.15 + var(--e)*.85);transform-origin:50% 100%}
+.depth .camera-body{--tx:0;--ty:0;transform:perspective(1400px) translate3d(0,calc((1 - var(--e))*96px),calc((1 - var(--e))*-220px)) rotateX(calc((1 - var(--e))*16deg + var(--ty)*-4deg)) rotateY(calc(var(--tx)*5deg));transition:transform .3s var(--ease)}
+.viewfinder picture{overflow:hidden}
+.viewfinder img{width:calc(100% + 48px);height:calc(100% + 48px);max-width:none;margin:-24px;translate:calc(var(--tx,0)*-20px) calc(var(--ty,0)*-14px);transition:transform .5s cubic-bezier(.22,.62,.3,1),translate .3s var(--ease)}
+.reticle{translate:calc(var(--tx,0)*16px) calc(var(--ty,0)*12px);transition:translate .3s var(--ease)}
+.view-id,.view-data{translate:calc(var(--tx,0)*8px) calc(var(--ty,0)*6px);transition:translate .3s var(--ease)}
+/* 3D: the hero comes apart in layers as it scrolls away */
+.light-studio{--leave:0;overflow:clip}
+.sky{transform:translateY(calc(var(--leave)*140px)) scale(calc(1 + var(--leave)*.12))}
+.studio-label{transform:translateY(calc(var(--leave)*-60px));opacity:calc(1 - var(--leave)*1.6)}
+h1{transform:perspective(1200px) translate3d(0,calc(var(--leave)*160px),calc(var(--leave)*-320px));opacity:calc(1 - var(--leave)*1.3)}
+.studio-story{transform:translateY(calc(var(--leave)*-100px));opacity:calc(1 - var(--leave)*2)}
+.studio-dock,.rotation{opacity:calc(1 - var(--leave)*2.2)}
+/* 3D: specs handset */
+#spec-stage{position:relative;aspect-ratio:1.04;background:radial-gradient(ellipse at 62% 38%,#4a3628,#1b1410 72%)}
+#spec-stage canvas,#spec-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#spec-stage.live img{display:none}
+/* 3D: spec groups unfold, the print flips up and develops */
+.spec-list details[open] dl{animation:unfold .55s var(--ease);transform-origin:50% 0}
+@keyframes unfold{from{opacity:0;transform:perspective(900px) rotateX(-70deg)}}
+#print-dialog[open]{animation:print-in .8s var(--ease)}
+@keyframes print-in{from{opacity:0;transform:perspective(1200px) translateY(120px) rotateX(50deg)}}
+#print-dialog[open] #contact-print{animation:develop 1.6s ease-out}
+@keyframes develop{from{filter:brightness(2.4) sepia(.6) contrast(.5)}}
 @media(min-width:1700px){.topbar{max-width:1620px;margin-inline:auto}}
 @media(max-width:900px){
  .studio-content{height:84svh;min-height:640px}.studio-dock{grid-template-columns:1.3fr 1fr;gap:9%}.studio-caption{display:none}
@@ -185,7 +210,7 @@ footer a:not(.brand-link){display:inline-flex;align-items:center;min-height:44px
  .camera-controls{display:grid;grid-template-columns:1fr auto 1fr;gap:.4rem;padding:1rem .65rem;align-items:center}
  .lens-info .micro,.fixed-note{display:none}.lens-info p{margin:0}.lens-info strong{font-size:2.4rem}.lens-info p>span{font-size:1.1rem}#lens-name{font-size:.8rem}
  .shutter{font-size:.72rem;gap:.35rem}.shutter i{width:46px}.lens-switch label span{width:38px;height:44px}
- .spec-wrap{grid-template-columns:1fr;gap:2.7rem;padding-block:3.5rem}.hardware img{aspect-ratio:1.42}
+ .spec-wrap{grid-template-columns:1fr;gap:2.7rem;padding-block:3.5rem}.hardware img{aspect-ratio:1.42}#spec-stage{aspect-ratio:1.2}
  footer .wrap{flex-wrap:wrap}footer p{order:1;width:100%}
 }
 @media(max-width:365px){.brand>span{font-size:.82rem}.topbar nav a{padding-inline:.55rem}.lens-switch label span{width:32px}}
